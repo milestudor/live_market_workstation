@@ -11,4 +11,4 @@ Suggested 50-second walkthrough:
 
 For an unavailable-feed observation: stop the backend (browser reconnect warning) or run with `MARKET_LIVE=0` (explicit offline condition). A provider connection failure is also covered in automated tests. Distinguish the offline exercise from a real Yahoo outage.
 
-Upload the combined demonstration/process video to an instructor-accessible host. Paste the link in `report.md`, verify access, and replace its submitted-commit placeholder with the commit from `git rev-parse HEAD`. No video has been recorded or uploaded by this app build.
+Upload the combined demonstration/process video to an instructor-accessible host. Paste the link in `report.md`, verify access, and replace its submitted-commit placeholder with the commit from `git rev-parse HEAD`. The completed [47-second captioned demo](https://raw.githubusercontent.com/milestudor/live_market_workstation/main/docs/evidence/meridian-part-4-1.webm) is linked from the report. It uses actual Yahoo observations and a separate offline instance with live intake deliberately disabled.

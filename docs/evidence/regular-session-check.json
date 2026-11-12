@@ -1,0 +1,23 @@
+{
+  "captured_et": "2026-11-12T13:32:33.023689-05:00",
+  "symbol": "AAPL",
+  "source": "yahoo-stream",
+  "source_time": 1794508348.0,
+  "receipt_time": 1794508353.021337,
+  "observation_id": 103916,
+  "revision": 4,
+  "price": 355.815,
+  "feed_state": "connected",
+  "provider_day_volume": 17242013,
+  "last_candle": {
+    "time": 1794508320,
+    "open": 355.82,
+    "high": 355.835,
+    "low": 355.81,
+    "close": 355.815,
+    "volume": 12770.0,
+    "coverage": "observed ticks \u00b7 partial",
+    "complete": false
+  },
+  "verification": "Fresh Yahoo observation matched a SQLite version and the last WebSocket candle close. Observed candle volume is partial, not exact market volume."
+}

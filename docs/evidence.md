@@ -25,7 +25,7 @@ The live capture recorded 4,007 immutable observation versions and 11,814 delive
 - **Resulting files:** `frontend/src/App.vue`, `frontend/src/style.css`, `backend/main.py`, `docs/design.md`.
 - **Observation:** Browser showed the central candlestick/volume chart, watchlist, separate source-age and connection indicators, and lower replay controls. Desktop and mobile browser checks passed.
 - **Decision:** Keep 4.2/4.3 indicators, trading, backtesting and AI out of this implementation. Use AAPL, MSFT, NVDA, AMZN, SPY as an illustrative watchlist.
-- **Uncertainty:** Student design/code review and demonstration remain to be completed.
+- **Uncertainty:** At this point, student design/code review and the demonstration had not yet been completed.
 
 ### 2. Identity, revisions, duplicates and replay
 
@@ -61,9 +61,13 @@ The live capture recorded 4,007 immutable observation versions and 11,814 delive
 - **Verification:** Both browser projects then passed, including keyboard-capable help, interval/symbol changes, replay scrubbing/playback, and absence of page errors or horizontal overflow.
 - **Remaining uncertainty:** The provider adapter must be rechecked on yfinance upgrades. Browser tests deliberately do not contact Yahoo and cannot prove provider uptime.
 
+## Regular-session follow-up · November 12, 2026
+
+The [live check](evidence/regular-session-check.json) matched an actual Yahoo AAPL update to SQLite and the last WebSocket candle close. The provider supplied cumulative daily volume; the forming minute candle reported 12,770 in partial observed volume. The [47-second captioned recording](https://raw.githubusercontent.com/milestudor/live_market_workstation/main/docs/evidence/meridian-part-4-1.webm) shows the live path, chart controls, receipt-based replay, the duplicate-volume test decision, and a deliberately offline instance using copied Yahoo observations. No synthetic records were used in the recording.
+
 ## Student follow-through
 
-Review the generated code and documentation, run the app yourself, record the 30–60 second combined demo/process video, add its accessible link to `report.md`, and verify instructor access to the repository/video. No video, Canvas upload, or student presentation has been completed by this build.
+Review the generated code, run the app, and be ready to explain the architecture and revision behavior. The video is complete; Canvas upload and student review are not claimed.
 
 ## Clean-checkout verification
 

@@ -73,6 +73,8 @@ The SQL query filters delivered versions by `seq <= cursor` **before** selecting
 
 The slider is a receipt timeline, not original exchange timing. Replay advances fixed receipt counts every 400 ms and is not a strategy backtest. The latest 2,000 receipts are exposed to the slider/export; earlier available versions still form chart context. Charts display up to 600 bars. Database records are retained without pruning. Snapshot queries currently rebuild from all authoritative observations for a symbol, so a long-running multi-day tick archive will need indexed time-window queries, caching, or materialized bars. This small local coursework build does not claim production scale.
 
+A November 12 regular-session check observed Yahoo cumulative daily volume and a partial forming candle; see [regular-session evidence](evidence/regular-session-check.json). This does not imply exact per-trade volume or complete coverage.
+
 ## Failures and verification
 
 - Provider connection failures: visible unavailable state, retry backoff 2–30 seconds, stored data remains accessible.

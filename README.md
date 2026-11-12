@@ -94,7 +94,7 @@ Optional environment variables: `MARKET_LIVE=0` disables Yahoo calls; `MARKET_DB
 - [Part 4.1 report draft](report.md)
 - [30–60 second demo checklist](docs/demo.md)
 
-The report still needs an accessible demonstration video and the student's review. Upload **only `report.md`** to Canvas. Do not upload source files, SQLite data, or ZIP files.
+The report links the [47-second demonstration](https://raw.githubusercontent.com/milestudor/live_market_workstation/main/docs/evidence/meridian-part-4-1.webm). Review the report before submitting. Upload **only `report.md`** to Canvas. Do not upload source files, SQLite data, or ZIP files.
 
 ## Sources and attribution
 
