@@ -1,8 +1,16 @@
 # Meridian · Live Market Workstation
 
-A local Vue + FastAPI + SQLite market workstation for Assignment **4.1**. Yahoo Finance observations travel through the backend to a candlestick/volume chart over WebSockets and remain available for receipt-order replay.
+A local Vue + FastAPI + SQLite market workstation for Assignments **4.1–4.2**. Yahoo Finance observations travel through the backend to a candlestick/volume chart over WebSockets and remain available for receipt-order replay.
 
-**Scope:** market observation, persistence, and replay. No indicators, trading, backtests, model decisions, chat, vision, or audio yet. Those belong to 4.2–4.3. No real orders or credentials are used.
+**Scope:** market observation, receipt replay, SMA overlays, paper trading and historical backtesting. All orders and fills are simulated locally.
+
+## Run the Part 4.2 strategy
+
+- Inspect the blue SMA 5 and amber SMA 20 above the price chart. Arrow markers show crossovers. Gray previews on unfinished candles can change. Hover a candle to see its SMA values and signal status.
+- In **Strategy lab**, select **Run backtest**. The simulator uses the latest 25,000 saved receipts for the selected symbol. In Replay, the current cursor supplies the receipt cutoff. View account balances, return, drawdown, the equity curve and the order/fill ledger.
+- In Live mode, **Start paper session** begins a fresh $10,000 account at the current receipt sequence. Earlier receipts warm the strategy, and only new receipts can trigger paper orders. The view checks for new receipts every ten seconds. Switching symbol or mode or reloading the page ends that browser session.
+- The simulator runs on one-minute candles for all chart intervals and buys at most one share. A fill uses a later eligible observation and charges $1. See [execution and accounting](docs/design.md#part-42-strategy-and-accounting).
+- To exercise the flow offline, use stored Yahoo observations or the isolated, labeled test database described below.
 
 ## Start on macOS / Linux
 
@@ -94,7 +102,7 @@ Optional environment variables: `MARKET_LIVE=0` disables Yahoo calls; `MARKET_DB
 - [Part 4.1 report draft](report.md)
 - [30–60 second demo checklist](docs/demo.md)
 
-The report links the [47-second demonstration](https://raw.githubusercontent.com/milestudor/live_market_workstation/main/docs/evidence/meridian-part-4-1.webm). Review the report before submitting. Upload **only `report.md`** to Canvas. Do not upload source files, SQLite data, or ZIP files.
+Check [report.md](report.md) for the Part 4.2 submission status. The [47-second Part 4.1 demonstration](https://raw.githubusercontent.com/milestudor/live_market_workstation/main/docs/evidence/meridian-part-4-1.webm) documents the earlier live-data and replay work. Upload **only `report.md`** to Canvas. Do not upload source files, SQLite data, or ZIP files.
 
 ## Sources and attribution
 

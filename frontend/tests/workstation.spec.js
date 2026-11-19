@@ -47,3 +47,23 @@ test("saved data, symbol selection, intervals, replay, export and offline state"
     ),
   ).toBe(true);
 });
+
+test("SMA overlays, receipt backtest and isolated paper account", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/");
+  const legend = page.getByLabel("Moving averages and crossover");
+  await expect(legend).toContainText("Completed");
+  await expect(legend).toContainText("SMA 5");
+  await expect(legend).toContainText("SMA 20");
+  await page.getByRole("button", { name: "Run backtest" }).click();
+  await expect(page.getByText("SYNTHETIC FIXTURE", { exact: false }).last()).toBeVisible();
+  await expect(page.getByRole("cell", { name: "filled", exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("img", { name: "Simulated account equity over receipt time" })).toBeVisible();
+  await page.getByRole("button", { name: "Start paper session" }).click();
+  await expect(page.getByText("Paper session · orders from new receipts only", { exact: false })).toBeVisible();
+  await expect(page.getByText("No orders in this run.", { exact: false })).toBeVisible();
+  await expect(page.getByText("$10,000.00", { exact: true })).toHaveCount(2);
+  expect(errors).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

@@ -74,3 +74,20 @@ Review the generated code, run the app, and be ready to explain the architecture
 A separate clone of application commit `737db649140fb1cc1fe10e299c4d2e1a4b4dafbb` was created after committing the application. A fresh Python virtual environment installed `backend/requirements.txt`; the frontend installed from `package-lock.json` with `npm ci`. Backend result: **17 passed**. Frontend result: **production build passed**. The isolated fixture was seeded into a new database; desktop/mobile browser result: **2 passed**. The clone had no tracked file changes afterward. A previously downloaded Chromium binary was reused; the clone did not reuse frontend modules or the root Python environment.
 
 This verification covers local reproducibility on this Mac. The [GitHub Actions run for commit `055a80e`](https://github.com/milestudor/live_market_workstation/actions/runs/41732322570) also completed successfully on Ubuntu at 5:39 PM Eastern on November 3, 2026: pinned dependency installs, 17 backend checks, production build, and both browser projects passed. The report points to the tested application commit; subsequent documentation-only commits fill in evidence metadata.
+
+## Part 4.2 verification
+
+| Requirement excerpt | Implementation and check | Decision or limitation |
+| --- | --- | --- |
+| “Verify the moving averages and crossover against a trusted reference” | `test_incremental_smas_and_crossovers_match_pandas_batch` checks every point of the incremental SMA against independent pandas rolling means and compares crossover indices. | The initial hand-written expectations were one candle early in each direction. The batch reference and incremental result both placed the buy at index 27 and sell at 47. The fixture assertions and accounting walkthrough now use those indices. |
+| “Only information available at each decision time” | `simulate` in `backend/strategy.py` reads SQLite receipt-linked versions in order. The tests inspect a buy at its decision cutoff, append a late revision, and deliver a full history batch at a single receipt timestamp. | Decisions remain pending until an eligible new price arrives. A bulk import becomes usable at receipt and never produces retrospective fills within the import. |
+| “Check simulated accounting against known examples” | The isolated fixture buys one share at $20 and later sells it at $25. Each fill costs $1. Intermediate checks cover cash, basis, mark, unrealized P&L and equity. | Realized P&L is $3 and final cash and equity are $10,003. A separate tick test checks cent rounding and rejects an otherwise available tick from before the decision as a fill candidate. |
+| “Show the resulting trades and account performance” | The [AAPL backtest capture](evidence/part-4-2-yahoo-backtest.json) came from the real FastAPI endpoint using previously recorded Yahoo observations with live intake disabled. | 25,000 receipts produced 74 simulated fills, $9,932.43 ending equity and a −0.6757% return. This demonstrates the simulator and receipt ordering on the available AAPL sample. It does not validate actual execution quality or generalization. |
+| “Keep browser tests and run automated checks on pushes” | The desktop/mobile Playwright suite now checks SMA status, fixture provenance, fills, equity, and a fresh paper account. The existing push and pull request GitHub Actions workflow invokes the expanded suite. | Local Playwright could not bind its loopback server. Direct Chromium launch also failed at macOS Mach port registration. Hosted verification of the Part 4.2 changes is pending. |
+
+The Part 4.1 sections above record earlier work. Their hosted results and demo apply to the Part 4.1 commit.
+
+A clean source copy excluded databases, dependencies and build outputs. It passed
+23 backend tests using the existing project Python environment, seeded a fresh
+isolated browser database, installed the frontend lockfile offline and built
+the production frontend.

@@ -1,4 +1,5 @@
 <script setup>
+import StrategyPanel from "./StrategyPanel.vue";
 import {
   ref,
   computed,
@@ -11,6 +12,8 @@ import {
   createChart,
   CandlestickSeries,
   HistogramSeries,
+  LineSeries,
+  createSeriesMarkers,
   ColorType,
 } from "lightweight-charts";
 import {
@@ -78,6 +81,9 @@ const replayBusy = ref(false),
 let chart,
   candleSeries,
   volumeSeries,
+  fastSeries,
+  slowSeries,
+  crossoverMarkers,
   socket,
   reconnect,
   heartbeat,
@@ -123,6 +129,7 @@ const shownWatchlist = computed(() =>
 );
 const last = computed(() => snapshot.value.candles?.at(-1));
 const inspected = computed(() => hover.value || last.value);
+const indicator = computed(() => snapshot.value.indicators?.find((point) => point.time === inspected.value?.time));
 const sourceAge = computed(() =>
   snapshot.value.source_time
     ? Math.max(
@@ -199,6 +206,19 @@ function renderChart(fit = false) {
           },
     ),
   );
+  const points = snapshot.value.indicators || [];
+  for (const [series, key] of [[fastSeries, "fast"], [slowSeries, "slow"]]) {
+    series.setData(points.filter((point) => point[key] !== null).map((point) => ({
+      time: point.time, value: point[key], ...(!point.complete ? { color: "#8992a6" } : {}),
+    })));
+  }
+  crossoverMarkers.setMarkers(points.filter((point) => point.signal).map((point) => ({
+    time: point.time,
+    position: point.signal === "buy" ? "belowBar" : "aboveBar",
+    shape: point.signal === "buy" ? "arrowUp" : "arrowDown",
+    color: !point.complete ? "#8992a6" : point.signal === "buy" ? "#77d8bf" : "#ec7886",
+    text: point.complete ? "" : "Preview",
+  })));
   if (fit && data.length) chart.timeScale().fitContent();
 }
 function connect() {
@@ -385,6 +405,9 @@ onMounted(async () => {
     wickUpColor: "#3bc7a5",
     wickDownColor: "#ec7886",
   });
+  fastSeries = chart.addSeries(LineSeries, { color: "#80b8fc", lineWidth: 2, priceLineVisible: false, lastValueVisible: false });
+  slowSeries = chart.addSeries(LineSeries, { color: "#f3bc76", lineWidth: 2, priceLineVisible: false, lastValueVisible: false });
+  crossoverMarkers = createSeriesMarkers(candleSeries, []);
   volumeSeries = chart.addSeries(HistogramSeries, {
     priceFormat: { type: "volume" },
     priceScaleId: "volume",
@@ -584,6 +607,15 @@ onBeforeUnmount(() => {
                   >{{ inspected.complete ? "Interval ended" : "Forming" }}</span
                 ></template
               ><span v-else>Waiting for market observations</span>
+            </div>
+            <div class="indicator-strip" aria-label="Moving averages and crossover">
+              <span><i class="sma-fast"></i>SMA 5 {{ formatPrice(indicator?.fast) }}</span>
+              <span><i class="sma-slow"></i>SMA 20 {{ formatPrice(indicator?.slow) }}</span>
+              <span v-if="indicator?.slow != null">
+                {{ indicator.complete ? 'Completed' : 'Provisional' }} ·
+                {{ indicator.signal === 'buy' ? 'Bullish crossover' : indicator.signal === 'sell' ? 'Bearish crossover' : 'No crossover' }}
+              </span>
+              <span v-else>Waiting for 20 bars</span>
             </div>
             <div class="chart-wrap">
               <div ref="chartEl" class="chart-canvas"></div>
@@ -849,6 +881,7 @@ onBeforeUnmount(() => {
           <WifiOff :size="15" /><span>{{ banner }}</span
           ><button class="text-button" @click="connect">Reconnect</button>
         </div>
+        <StrategyPanel :symbol="selected" :mode="mode" :cutoff="replayEvent?.seq" :datetime="datetime" />
         <section class="records-strip">
           <div class="records-title">
             <div class="database-icon"><Database :size="19" /></div>
@@ -880,7 +913,7 @@ onBeforeUnmount(() => {
         <footer>
           <span>MERIDIAN <i>/</i> Local market workstation</span
           ><span
-            >Observation & replay · Part 4.1 <i>·</i> No trading enabled</span
+            >Signals & simulated trading · Part 4.2</span
           ><a
             href="https://www.tradingview.com/"
             target="_blank"
@@ -912,8 +945,7 @@ onBeforeUnmount(() => {
         <h2 id="help-title">Know what you’re looking at.</h2>
         <p>
           Meridian records Yahoo Finance observations locally. It is an
-          educational market viewer; Part 4.1 has no orders, strategies, or AI
-          decisions.
+          educational workstation with a simulated SMA strategy and account.
         </p>
         <h3>Live doesn’t always mean current</h3>
         <p>

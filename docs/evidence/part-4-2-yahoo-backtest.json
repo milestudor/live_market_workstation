@@ -1,0 +1,55 @@
+{
+  "symbol": "AAPL",
+  "sources": [
+    "yahoo-history",
+    "yahoo-stream"
+  ],
+  "as_of": 262428,
+  "initial_cash": 10000.0,
+  "account": {
+    "cash": 9932.43,
+    "shares": 0,
+    "basis": 0.0,
+    "mark": 357.22,
+    "realized": -67.57,
+    "unrealized": 0.0,
+    "equity": 9932.43
+  },
+  "return_pct": -0.6757000000000013,
+  "drawdown_pct": 0.7013660390865308,
+  "candles_seen": 1203,
+  "source": "Previously captured Yahoo observations read from local SQLite, live intake disabled",
+  "evaluated_receipts": 25000,
+  "first_receipt": 94189,
+  "last_symbol_receipt": 262417,
+  "orders": 74,
+  "fills": 74,
+  "first_fills": [
+    {
+      "side": "buy",
+      "quantity": 1,
+      "candle_time": 1793814300,
+      "decision_time": 1793814360.5577228,
+      "decision_seq": 106831,
+      "status": "filled",
+      "fill_price": 353.34,
+      "fee": 1.0,
+      "fill_time": 1793814363.5637279,
+      "fill_seq": 106848,
+      "fill_source_time": 1793814362.0
+    },
+    {
+      "side": "sell",
+      "quantity": 1,
+      "candle_time": 1794512460,
+      "decision_time": 1794513011.071178,
+      "decision_seq": 115366,
+      "status": "filled",
+      "fill_price": 355.49,
+      "fee": 1.0,
+      "fill_time": 1794513014.887846,
+      "fill_seq": 115385,
+      "fill_source_time": 1794513012.0
+    }
+  ]
+}

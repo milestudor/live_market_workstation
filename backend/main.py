@@ -15,6 +15,7 @@ os.environ.setdefault("SSL_CERT_FILE", certifi.where())
 from backend.feed import YahooStream
 from backend.market import SYMBOLS, WATCHLIST, candles
 from backend.store import Store
+from backend.strategy import indicators, simulate
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -97,7 +98,7 @@ class MarketService:
                 self.errors += 1
         self.history_state = f'{count} historical bars loaded' if count else 'Historical request unavailable; saved records remain accessible'
 
-    def snapshot(self, symbol, interval=60, as_of=None):
+    def snapshot(self, symbol, interval=60, as_of=None, with_indicators=True):
         now = time.time()
         if as_of is not None:
             row = self.store.db.execute('SELECT received_time FROM deliveries WHERE seq<=? ORDER BY seq DESC LIMIT 1',(as_of,)).fetchone()
@@ -111,7 +112,8 @@ class MarketService:
         return {'symbol':symbol,'candles':chart,'price':price,'source_time':latest['source_time'] if latest else None,
             'receipt_time':latest['received_time'] if latest else None,'source':latest['source'] if latest else None,
             'change':(price-first)/first*100 if first and price else None,'as_of_time':now,
-            'mode':'replay' if as_of is not None else 'live'}
+            'mode':'replay' if as_of is not None else 'live',
+            'indicators':indicators(chart) if with_indicators else []}
 
     def status(self):
         now = time.time()
@@ -158,6 +160,20 @@ def create_app(db_path=None, live=None):
             raise HTTPException(422,'Interval must be 60, 300, or 900 seconds')
         return app.state.market.snapshot(symbol,interval,as_of)
 
+    @app.get('/api/strategy/{symbol}')
+    def strategy(symbol: str, as_of: int | None = Query(None, ge=0),
+                 start: int | None = Query(None, ge=0), paper: bool = False):
+        valid(symbol)
+        store = app.state.market.store
+        latest = store.latest_sequence()
+        cutoff = latest if as_of is None else min(as_of, latest)
+        if paper and start is None:
+            start = cutoff
+        if start is not None and start > cutoff:
+            raise HTTPException(422, 'Paper start must precede the cutoff')
+        result = simulate(store.strategy_events(symbol, cutoff, start), symbol, start or 0)
+        return result | {'as_of': cutoff, 'start': start}
+
     @app.get('/api/events/{symbol}')
     def events(symbol:str):
         valid(symbol)
@@ -188,7 +204,7 @@ def create_app(db_path=None, live=None):
             while True:
                 service = app.state.market
                 await ws.send_json({'type':'snapshot','data':service.snapshot(symbol,interval),'status':service.status(),
-                    'watchlist':[dict(item, **{k:v for k,v in service.snapshot(item['symbol'],interval).items() if k in ('price','change','source_time','source')}) for item in WATCHLIST]})
+                    'watchlist':[dict(item, **{k:v for k,v in service.snapshot(item['symbol'],interval,with_indicators=False).items() if k in ('price','change','source_time','source')}) for item in WATCHLIST]})
                 await asyncio.sleep(1)
         except (WebSocketDisconnect, RuntimeError, OSError):
             pass

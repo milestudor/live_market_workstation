@@ -1324,3 +1324,26 @@ footer a {
   font-size: 8px;
   color: #70849f;
 }
+
+.indicator-strip { display: flex; flex-wrap: wrap; gap: .5rem 1rem; padding: .45rem 1rem; font-size: .75rem; color: #bec8d8; }
+.indicator-strip i { display: inline-block; width: .7em; height: .2em; margin-right: .4em; vertical-align: middle; }
+.sma-fast { background: #80b8fc; }
+.sma-slow { background: #f3bc76; }
+.strategy-panel { min-width: 0; margin: 1rem 0; padding: 1.15rem; border: 1px solid #273142; border-radius: 12px; background: #10141d; }
+.strategy-header, .strategy-actions { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; }
+.strategy-header { justify-content: space-between; }
+.strategy-header h2 { margin: 0; font-size: 1.15rem; }
+.strategy-header h2 span { font-size: .75rem; font-weight: 500; color: #9eb2cc; margin-left: .4rem; }
+.strategy-panel p, .equity-view { color: #a8b6ca; font-size: .8rem; line-height: 1.5; }
+.strategy-header p { margin: .45rem 0; }
+.strategy-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: .7rem; }
+.strategy-metrics div { padding: .65rem; background: #171d29; border-radius: 6px; }
+.strategy-metrics dt { color: #a8b6ca; font-size: .72rem; }
+.strategy-metrics dd { margin: .25rem 0 0; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.equity-view svg { width: 100%; height: 80px; display: block; background: #171d29; margin-top: .45rem; }
+.equity-view div { display: flex; justify-content: space-between; gap: .4rem; }
+.strategy-panel h3 { font-size: .9rem; margin-bottom: .45rem; }
+.strategy-table { overflow: auto; max-height: 16rem; }
+.strategy-table table { width: 100%; border-collapse: collapse; white-space: nowrap; font-size: .78rem; text-align: left; }
+.strategy-table th, .strategy-table td { padding: .6rem .55rem; border-bottom: 1px solid #273142; }
+.strategy-table th { color: #a8b6ca; }

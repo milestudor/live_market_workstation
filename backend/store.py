@@ -60,10 +60,23 @@ class Store:
         return cur.lastrowid, duplicate
 
     def events(self, symbol, limit=2000):
-        rows = self.db.execute('''SELECT d.seq, d.received_time AS receipt_time, d.duplicate, o.*
-          FROM deliveries d JOIN observations o ON o.id=d.observation_id WHERE o.symbol=?
-          ORDER BY d.seq DESC LIMIT ?''', (symbol, limit)).fetchall()
-        return [dict(r) | {'payload': json.loads(r['payload'])} for r in reversed(rows)]
+        return self.events_until(symbol, self.latest_sequence(), limit)
+
+    def strategy_events(self, symbol, cutoff, start=None, limit=25000):
+        previous = self.events_until(symbol, cutoff if start is None else start, limit)
+        if start is None:
+            return previous
+        return previous + self.events_until(symbol, cutoff, -1, after=start)
+
+    def events_until(self, symbol, cutoff, limit, after=0):
+        rows = self.db.execute("""SELECT d.seq, d.received_time AS receipt_time, d.duplicate, o.*
+            FROM deliveries d JOIN observations o ON o.id=d.observation_id
+            WHERE o.symbol=? AND d.seq>? AND d.seq<=? ORDER BY d.seq DESC LIMIT ?""",
+            (symbol, after, cutoff, limit)).fetchall()
+        return [dict(row) | {'payload': json.loads(row['payload'])} for row in reversed(rows)]
+
+    def latest_sequence(self):
+        return self.db.execute('SELECT COALESCE(MAX(seq), 0) FROM deliveries').fetchone()[0]
 
     def current(self, symbol, as_of=None):
         # Filter BEFORE selecting latest versions: replay must never see later revisions.

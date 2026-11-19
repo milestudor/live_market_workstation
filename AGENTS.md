@@ -1,6 +1,6 @@
 # Project instructions
 
-- Scope is Assignment 4.1: Vue frontend, FastAPI backend, SQLite, Yahoo streaming, charts and replay. Do not silently implement 4.2/4.3 or real trading.
+- Scope is Assignments 4.1–4.2: Vue frontend, FastAPI backend, SQLite, Yahoo streaming, charts, replay, SMA signals, simulated accounting and receipt-ordered backtesting. Part 4.3 and real trading are outside this scope.
 - Preserve immutable observation versions and delivery receipts. Filter by receipt sequence before choosing authoritative revisions for replay.
 - Never replace an unavailable live feed with fabricated data. Keep synthetic fixtures isolated and visibly labeled.
 - Preserve source and receipt times, candle finality, partial coverage, volume availability, and source provenance. Do not describe all volume as exact.
