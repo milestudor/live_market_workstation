@@ -1,6 +1,6 @@
 # Part 4.2 demonstration
 
-Record a single 30–60 second walkthrough.
+The [43-second captioned walkthrough](evidence/meridian-part-4-2.webm) uses an isolated synthetic fixture. The recording was captured by Playwright on GitHub Actions. The outline below explains what the walkthrough covers.
 
 - **0–12 s.** Open the AAPL one-minute chart, point to the two SMA lines and hover on a crossover arrow. Explain that forming signals are provisional and the simulator uses completed candles.
 - **12–27 s.** Run the backtest. Show the equity curve, cash and P&L. Point to a buy or sell row and its later fill receipt.

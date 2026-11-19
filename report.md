@@ -4,7 +4,9 @@
 
 **Repository** · [Live Market Workstation](https://github.com/milestudor/live_market_workstation)
 
-**Submission status** · Part 4.2 source and report are prepared locally. Add the pushed Part 4.2 commit link and an instructor-accessible 30–60 second recording before uploading this report to Canvas. The [demo outline](docs/demo.md) covers the required walkthrough.
+**Part 4.2 application commit** · [`a7809be`](https://github.com/milestudor/live_market_workstation/commit/a7809bee1e7ea6d4287fc9427e04eeb592202d55)
+
+**Demonstration** · [43-second captioned walkthrough](https://raw.githubusercontent.com/milestudor/live_market_workstation/main/docs/evidence/meridian-part-4-2.webm) using a labeled synthetic fixture. The saved Yahoo run below is separate evidence.
 
 ## Implementation
 
@@ -19,7 +21,7 @@ Paper trading starts a fresh $10,000 account and uses only receipts after its st
 - A comparison against pandas batch rolling averages checked the incremental averages and crossover indices. The comparison corrected an initial manual expectation that placed both fixture crossovers one candle early.
 - The synthetic accounting check buys at $20 and sells at $25. Two $1 fees leave $3 realized P&L and $10,003 ending equity. Tests also cover preview finality, late revisions, bulk backfills, paper session isolation, and pending fills.
 - The AAPL API run used previously captured Yahoo observations with live intake disabled. Its 25,000 receipts produced 74 simulated fills and ended flat at $9,932.43. Every fill used a later receipt and a source timestamp at or after the decision. See the [run capture](docs/evidence/part-4-2-yahoo-backtest.json).
-- The backend suite passed 23 tests and the production frontend built successfully. A clean source copy repeated the backend suite with the existing Python environment, seeded a new isolated fixture, and built after an offline lockfile install. The added browser tests are part of the existing push workflow. Local browser verification was blocked by localhost and Chromium startup permissions.
+- The backend suite passed 23 tests and the production frontend built successfully. A clean source copy repeated the backend suite with the existing Python environment, seeded a new isolated fixture, and built after an offline lockfile install. The [GitHub Actions run](https://github.com/milestudor/live_market_workstation/actions/runs/44544992118) passed the backend suite, frontend build, and desktop and mobile Playwright checks for the application commit. Chrome showed the SMA overlays, the equity curve, and a simulated sell whose decision receipt #266515 preceded fill receipt #266521. Local Playwright could not start Chromium because macOS denied process registration.
 
 ## Why receipt time matters
 
