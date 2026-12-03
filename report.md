@@ -1,8 +1,11 @@
 # Assignment 4.3 · Meridian Market Workstation
 
-**Author** · Miles Tudor  
-**GitHub repository** · [Live Market Workstation](https://github.com/milestudor/live_market_workstation)  
-**Application revision** · [`5951bca`](https://github.com/milestudor/live_market_workstation/commit/5951bca8acb147713e9b109fba5785093bae4d09)  
+**Author** · Miles Tudor
+
+**GitHub repository** · [Live Market Workstation](https://github.com/milestudor/live_market_workstation)
+
+**Application revision** · [`5951bca`](https://github.com/milestudor/live_market_workstation/commit/5951bca8acb147713e9b109fba5785093bae4d09)
+
 **Combined demonstration and process screencast** · Pending. Add the accessible 30–60 second video link before submitting.
 
 ## What I built
