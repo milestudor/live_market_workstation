@@ -12,6 +12,9 @@ import yfinance as yf
 # Python.org macOS installs may lack a system CA bundle; keep TLS verification on.
 os.environ.setdefault("SSL_CERT_FILE", certifi.where())
 
+from backend.ai_bot import TradingAssistant
+from backend.ai_provider import OpenAIProvider
+from backend.ai_routes import router as ai_router, run_live_bot
 from backend.feed import YahooStream
 from backend.market import SYMBOLS, WATCHLIST, candles
 from backend.store import Store
@@ -124,13 +127,15 @@ class MarketService:
             'history':self.history_state,'rejected':self.errors,'stats':self.store.stats(),'server_time':now}
 
 
-def create_app(db_path=None, live=None):
+def create_app(db_path=None, live=None, ai_provider=None):
     @asynccontextmanager
     async def lifespan(app):
         store = Store(db_path or os.getenv('MARKET_DB',str(ROOT/'data/market.sqlite3')))
         enabled = (os.getenv('MARKET_LIVE','1')=='1') if live is None else live
         app.state.market = MarketService(store, enabled)
         tasks = [asyncio.create_task(app.state.market.stream()),asyncio.create_task(app.state.market.history())] if enabled else []
+        app.state.assistant = TradingAssistant(app.state.market, ai_provider or OpenAIProvider())
+        tasks.append(asyncio.create_task(run_live_bot(app.state.assistant)))
         yield
         for task in tasks:
             task.cancel()
@@ -140,6 +145,8 @@ def create_app(db_path=None, live=None):
         store.close()
 
     app = FastAPI(title='Meridian Market Workstation', lifespan=lifespan)
+
+    app.include_router(ai_router)
 
     def valid(symbol):
         if symbol not in SYMBOLS:

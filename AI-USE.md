@@ -12,3 +12,21 @@ Dates: November 3 and November 12, 2026. This document describes the assistance 
 ## Part 4.2
 
 OpenAI Codex in ChatGPT drafted and revised the Python strategy and API, Vue overlays and account views, tests, and documentation. The exact model identifier was unavailable in the user-facing session. Existing pandas was used as an independent batch reference and pytest and Vite checked the implementation. No runtime AI model participates in the simulation. The student should trace a recorded receipt through the strategy and explain the known-accounting example before submission.
+
+## Assignment 4.3
+
+- **Codex in ChatGPT Work Mode** implemented the FastAPI routes, AI paper
+  simulation, Vue interaction panel, tests and project documentation. It
+  inspected the existing receipt simulator and consulted OpenAI API references.
+  The workspace did not expose the exact coding-agent model identifier.
+- **OpenAI runtime defaults** are `gpt-4.1-mini` for decisions, chat and chart
+  vision through Responses, and `gpt-realtime` for two-way voice through
+  WebRTC. These are configuration defaults. The automated checks use local
+  mocks and do not prove live access to either model.
+- **Approach change.** The implementation uses WebRTC for live voice. An
+  initial design considered relaying PCM chunks through a Python WebSocket.
+  The documented Realtime Calls API accepts a server-authenticated SDP offer,
+  allowing the browser to handle bidirectional audio and local cleanup while
+  keeping the API key server-side. See [evidence](docs/evidence.md).
+
+Codex added visible Replay navigation and an AAPL fixture shortcut after feedback about keyboard-only walkthrough instructions.

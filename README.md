@@ -1,6 +1,6 @@
 # Meridian · Live Market Workstation
 
-A local Vue + FastAPI + SQLite market workstation for Assignments **4.1–4.2**. Yahoo Finance observations travel through the backend to a candlestick/volume chart over WebSockets and remain available for receipt-order replay.
+A local Vue + FastAPI + SQLite market workstation for Assignments **4.1–4.3**. Yahoo Finance observations travel through the backend to a candlestick/volume chart over WebSockets and remain available for receipt-order replay.
 
 **Scope:** market observation, receipt replay, SMA overlays, paper trading and historical backtesting. All orders and fills are simulated locally.
 
@@ -102,7 +102,7 @@ Optional environment variables: `MARKET_LIVE=0` disables Yahoo calls; `MARKET_DB
 - [Part 4.1 report draft](report.md)
 - [30–60 second demo checklist](docs/demo.md)
 
-Check [report.md](report.md) for the Part 4.2 submission status. The [47-second Part 4.1 demonstration](https://raw.githubusercontent.com/milestudor/live_market_workstation/main/docs/evidence/meridian-part-4-1.webm) documents the earlier live-data and replay work. Upload **only `report.md`** to Canvas. Do not upload source files, SQLite data, or ZIP files.
+Check [report.md](report.md) for the Part 4.3 submission status. The [47-second Part 4.1 demonstration](https://raw.githubusercontent.com/milestudor/live_market_workstation/main/docs/evidence/meridian-part-4-1.webm) documents the earlier live-data and replay work. Upload **only `report.md`** to Canvas. Do not upload source files, SQLite data, or ZIP files.
 
 ## Sources and attribution
 
@@ -113,3 +113,42 @@ Check [report.md](report.md) for the Part 4.2 submission status. The [47-second 
 - [Finnhub reference](https://finnhub.io/docs/api) (not integrated; Yahoo remains the required live source)
 
 Charts use TradingView Lightweight Charts™. Copyright © 2025 TradingView, Inc. https://www.tradingview.com/ . The built-in attribution logo and visible TradingView link remain enabled. The application references their chart library, not TradingView's hosted data feed. yfinance is independent of and not endorsed by Yahoo. Review the providers' data terms; this project is for local educational use.
+
+## Part 4.3 AI workstation
+
+Use a project API key with access to OpenAI's Responses and Realtime APIs. In a
+local terminal, export `OPENAI_API_KEY` before running `./scripts/dev.sh`. Keep
+the key outside the repository. `MARKET_AI_MODEL` and `MARKET_AUDIO_MODEL`
+override the defaults `gpt-4.1-mini` and `gpt-realtime`. Requests can incur
+provider charges. Chrome on localhost supports microphone permission and WebRTC.
+
+- **Paper bot.** Start the bot for the selected symbol in Live view. It waits
+  for a fresh Yahoo crossover. Stop it from the same symbol's Live view.
+  The dashboard shows the model decision and account after each check.
+- **Replay.** Scrub to a saved receipt and choose **Evaluate replay**. This
+  checks the latest new completed crossover since the previous evaluation.
+  **Reset replay account** clears that symbol's AI replay run so you can go
+  backward and try again. Preview is read-only. Recorded Yahoo data or a
+  separately labeled synthetic database can drive replay.
+- **Chat and chart vision.** Chat receives a bounded workstation snapshot and
+  recent simulated AI activity. Vision additionally receives a PNG captured
+  from the chart. The chart can have a different interval from the one-minute
+  numerical context.
+- **Live voice.** Start a call, allow microphone access, and speak. The browser
+  streams audio to OpenAI over WebRTC and plays the returned voice. The session
+  uses the snapshot captured at connection time. End the session to release
+  the microphone.
+
+For an isolated offline-market walkthrough, seed a fresh fixture and start the
+backend with `MARKET_LIVE=0` and `MARKET_DB` set to its path. On a fresh fixture,
+AAPL replay receipt **65** is a bullish crossover and **94** is bearish. With
+working OpenAI credentials this is a live model integration against synthetic
+market observations. The automated suite uses mocked model responses and does
+not require a key or Yahoo access.
+
+The AI paper account is held in memory and starts at $10,000 for each symbol
+and mode. Its reference-price fills are specific to the AI simulation. The
+existing Strategy Lab backtest continues to use a subsequent eligible receipt
+for fills.
+
+Replay has visible First observation, Previous, and Next controls. With the isolated AAPL fixture, **Jump to demo example** selects the example crossover. Open **AI workstation → Evaluate replay** to try it.

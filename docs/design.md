@@ -102,3 +102,54 @@ Cash begins at $10,000. USD prices round half up to cents. A buy subtracts the f
 A paper session stores its selected-symbol receipt anchor in the browser and derives its account from SQLite receipts on refresh. Earlier observations initialize the indicator only. Backtests use a separate fresh account and cap the input to the latest 25,000 symbol receipts at the cutoff. This boundary can start partway through a session. No new SQLite tables are necessary. All order results are derived, and the paper account ends when its browser view is reset.
 
 Results describe the selected receipt window and fixed 5/20 settings. Observation fills omit spread, slippage, order-book depth and realistic fees beyond the chosen flat fee. Ticks can arrive late and minute coverage can be incomplete. A watchlist of current large-cap symbols does not address survivorship bias. No parameter search was performed. An out-of-sample study would be needed to assess generalization.
+
+## Part 4.3 AI-assisted interaction and simulated automation
+
+`backend/ai_routes.py` exposes the local AI routes. The Decision API
+(`POST /api/ai/decision/{symbol}`) is a preview. The bot calls the same
+validated decision function in `backend/ai_bot.py` on its own frozen receipt
+cutoff. The provider sees up to 20 one-minute bars, up to four indicator
+points, source and receipt timing, the exact crossover inputs when available,
+the simulated account, and up to three AI activity entries. The structured
+response contains a decision and explanation. The application validates both
+fields independently of the provider schema and discards malformed or
+incomplete replies. Chat, vision and voice have no path to the account writer.
+
+The existing receipt simulator emits the SMA values, candle close, and candle
+source for each confirmed crossover. This is an additive change to the
+Strategy Lab result. A batch can warm the indicator without inventing past
+orders. The AI bot evaluates the most recent newly observable crossover per
+worker pass or explicit Replay evaluation, and advances its cursor even if
+the model fails. It allows one live symbol at a time. A live candidate must
+have a Yahoo stream crossover candle and a latest Yahoo stream observation,
+with both source age and candle-end age at most 120 seconds. The bot
+rechecks source age and the arm generation after the model responds. Replay
+freezes context at the candidate receipt and has its own account and cursor.
+
+Hold, disagreement with the confirmed crossover, a stopped bot, a stale live
+observation, an invalid price, insufficient cash, an existing share on a buy,
+or no share on a sell all prevent a fill. The checked direction may fill a
+single share against the **reference crossover close**, with $1 fees and
+decimal accounting. Cash, basis, equity and profit or loss are shown in the
+decision trail. Equity uses the latest evaluated reference mark. This is an
+educational accounting convention. A reference close precedes the model
+reply, so it cannot establish a price attainable at that later time. The
+Part 4.2 strategy continues to require a later observed receipt for a fill.
+
+Chat explains a bounded snapshot and prior paper activity, with the previous
+turn included by the browser for follow-ups. Vision receives the chart's
+current PNG plus the selected timeframe and the one-minute snapshot. The
+interpretation distinguishes chart features from the numeric context.
+The browser creates an audio offer and the backend submits it to OpenAI's
+Realtime Calls API with the fixed receipt snapshot. WebRTC carries microphone
+and response audio. The backend keeps the API key, and the UI closes the
+peer and stops microphone tracks on failure, view change, or explicit end.
+The status may briefly lag while the browser establishes the peer connection.
+
+Accounts and the latest 20 decisions per symbol and mode live in process
+memory. Stopping a live bot retains its current account until server restart.
+Replay reset clears that replay account. Moving the replay cursor backward
+hides later decisions and requires reset before reevaluating an earlier
+window. There is no broker connection or order routing.
+
+Replay jump controls pause playback and reuse the existing receipt-scoped seek. The demo shortcut appears only for AAPL when receipt #65 is present and labeled synthetic.

@@ -1,4 +1,5 @@
 <script setup>
+import AiPanel from "./AiPanel.vue";
 import StrategyPanel from "./StrategyPanel.vue";
 import {
   ref,
@@ -90,6 +91,10 @@ let chart,
   playback,
   disposed = false,
   replayRequest = 0;
+function captureChart() {
+  if (!chart || !snapshot.value.candles?.length || replayBusy.value) return null;
+  return chart.takeScreenshot(true).toDataURL("image/png");
+}
 const formatPrice = (v) =>
   v == null
     ? "—"
@@ -164,6 +169,16 @@ const stateLabel = computed(
 );
 const rising = computed(() => (snapshot.value.change ?? 0) >= 0);
 const replayEvent = computed(() => events.value[cursor.value]);
+const demoIndex = computed(() => selected.value === "AAPL"
+  ? events.value.findIndex(event => event.seq === 65 && event.source === "fixture-synthetic")
+  : -1);
+
+function jumpReplay(index) {
+  if (index < 0 || index >= events.value.length) return;
+  playing.value = false;
+  cursor.value = index;
+  seek(true);
+}
 const banner = computed(
   () =>
     error.value ||
@@ -264,6 +279,7 @@ async function changeMode(value) {
   hover.value = null;
   error.value = "";
   ++replayRequest;
+  replayBusy.value = false;
   if (value === "replay") {
     events.value = [];
     cursor.value = 0;
@@ -495,7 +511,7 @@ onBeforeUnmount(() => {
           <div>
             <div class="eyebrow">YOUR MARKET, IN FOCUS</div>
             <h1>Market overview<span class="title-dot">.</span></h1>
-            <p>A clear view of the market. A record of every observation.</p>
+            <a class="text-button ai-jump" href="#ai-heading">AI workstation <ArrowDownRight :size="15" /></a>
           </div>
           <div class="session-info">
             <span
@@ -700,19 +716,9 @@ onBeforeUnmount(() => {
                 </div>
                 <ChevronRight :size="18" />
               </div>
-              <div v-else class="replay-controls">
+              <template v-else>
+              <div class="replay-controls">
                 <button
-                  class="icon-button"
-                  aria-label="Restart replay"
-                  :disabled="!events.length"
-                  @click="
-                    cursor = 0;
-                    playing = false;
-                    seek(true);
-                  "
-                >
-                  <RotateCcw :size="16" /></button
-                ><button
                   class="play-button"
                   :disabled="!events.length"
                   :aria-label="playing ? 'Pause replay' : 'Play replay'"
@@ -753,6 +759,17 @@ onBeforeUnmount(() => {
                   <Download :size="17" />
                 </button>
               </div>
+              <div v-if="events.length" class="replay-guide">
+                <p>Move through saved observations to see what the app knew at each point.</p>
+                <div class="replay-jumps">
+                  <button class="text-button" :disabled="cursor === 0" @click="jumpReplay(0)">First observation</button>
+                  <button class="text-button" :disabled="cursor === 0" @click="jumpReplay(cursor - 1)">Previous</button>
+                  <button class="text-button" :disabled="cursor >= events.length - 1" @click="jumpReplay(cursor + 1)">Next</button>
+                  <button v-if="demoIndex >= 0" class="primary-button" @click="jumpReplay(demoIndex)">Jump to demo example</button>
+                </div>
+                <p v-if="demoIndex >= 0">The demo uses synthetic data. After jumping to the example, choose <a href="#ai-heading">AI workstation</a> → <strong>Evaluate replay</strong>.</p>
+              </div>
+              </template>
             </div>
           </section>
           <aside class="right-column">
@@ -882,6 +899,9 @@ onBeforeUnmount(() => {
           ><button class="text-button" @click="connect">Reconnect</button>
         </div>
         <StrategyPanel :symbol="selected" :mode="mode" :cutoff="replayEvent?.seq" :datetime="datetime" />
+        <AiPanel :symbol="selected" :mode="mode" :cutoff="replayEvent?.seq"
+          :interval="interval" :screenshot="captureChart" :datetime="datetime"
+          :chart-ready="Boolean(snapshot.candles?.length && !replayBusy)" />
         <section class="records-strip">
           <div class="records-title">
             <div class="database-icon"><Database :size="19" /></div>
@@ -913,7 +933,7 @@ onBeforeUnmount(() => {
         <footer>
           <span>MERIDIAN <i>/</i> Local market workstation</span
           ><span
-            >Signals & simulated trading · Part 4.2</span
+            >AI-assisted simulated trading · Part 4.3</span
           ><a
             href="https://www.tradingview.com/"
             target="_blank"

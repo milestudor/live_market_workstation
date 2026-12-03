@@ -1347,3 +1347,25 @@ footer a {
 .strategy-table table { width: 100%; border-collapse: collapse; white-space: nowrap; font-size: .78rem; text-align: left; }
 .strategy-table th, .strategy-table td { padding: .6rem .55rem; border-bottom: 1px solid #273142; }
 .strategy-table th { color: #a8b6ca; }
+
+.ai-panel { margin-top: 18px; }
+.ai-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; margin: 12px 0 8px; }
+.ai-panel p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.ai-controls { justify-content: flex-start; flex-wrap: wrap; margin: 12px 0; }
+.ai-account { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 12px; margin: 16px 0; }
+.ai-account div, .ai-entry { padding: 12px; border: 1px solid #8ca4a740; border-radius: 9px; }
+.ai-account span, .ai-account strong { display: block; }
+.ai-account span, .ai-entry small, .ai-empty { opacity: .78; font-size: .85rem; }
+.ai-entry { margin-top: 10px; overflow-wrap: anywhere; }
+.ai-entry header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.ai-error { color: #f4b775; }
+.ai-form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ai-form input { flex: 1 1 200px; min-width: 0; padding: 9px 12px; color: inherit; background: transparent; border: 1px solid #8ca4a780; border-radius: 7px; }
+.ai-panel audio { max-width: 100%; }
+
+.ai-jump { text-decoration: none; }
+#ai-heading { scroll-margin-top: 70px; }
+
+.replay-guide { margin-top: 12px; color: #a8b6ca; font-size: .8rem; line-height: 1.5; }
+.replay-jumps { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0; }
+.replay-guide a { color: #a9d5ff; }

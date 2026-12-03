@@ -88,10 +88,10 @@ def simulate(events, symbol, start_after=0):
             price = None
             if event['kind'] == 'tick' and source_time <= clock:
                 if bucket not in ticks or source_time >= ticks[bucket][0]:
-                    ticks[bucket] = source_time, payload['price']
+                    ticks[bucket] = source_time, payload['price'], event['source']
                 price, observed_at = payload['price'], source_time
             elif event['kind'] == 'bar' and source_time + 60 <= clock and payload.get('complete'):
-                bars[bucket] = payload['close']
+                bars[bucket] = payload['close'], event['source']
                 price, observed_at = payload['close'], source_time + 60
 
             if price is None:
@@ -124,13 +124,16 @@ def simulate(events, symbol, start_after=0):
         if closed and closed[-1] > latest_closed:
             latest_closed = closed[-1]
             candles_seen += 1
-            closes = [ticks[t][1] if t in ticks else bars[t] for t in closed[-SLOW:]]
+            closes = [ticks[t][1] if t in ticks else bars[t][0] for t in closed[-SLOW:]]
             if len(closes) == SLOW:
                 fast, slow = averages(closes)
                 side = (fast > slow) - (fast < slow)
                 if cutoff > start_after and side and last_side and side != last_side:
                     order = dict(side='buy' if side > 0 else 'sell', quantity=1,
-                                 candle_time=latest_closed, decision_time=clock, decision_seq=cutoff)
+                                 candle_time=latest_closed, decision_time=clock, decision_seq=cutoff,
+                                 fast=fast, slow=slow, close=closes[-1],
+                                 candle_source=(ticks[latest_closed][-1] if latest_closed in ticks
+                                                else bars[latest_closed][-1]))
                     if pending:
                         order.update(status='skipped', reason='An order is already pending')
                     elif (side > 0 and held) or (side < 0 and not held):

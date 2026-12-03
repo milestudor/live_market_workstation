@@ -91,3 +91,20 @@ A clean source copy excluded databases, dependencies and build outputs. It passe
 23 backend tests using the existing project Python environment, seeded a fresh
 isolated browser database, installed the frontend lockfile offline and built
 the production frontend.
+
+## Part 4.3 curated evidence
+
+| Intended change and instruction excerpt | Implementation and observed evidence | Decision and remaining uncertainty |
+| --- | --- | --- |
+| Use the decision API to “act on checked decisions automatically.” | `backend/ai_bot.py` checks model schema, crossover direction, freshness and account constraints. Tests in `backend/tests/test_ai.py` exercise an automatically scheduled mocked live buy, replay buy and sell accounting, receipt isolation and duplicate prevention. | Use the crossover receipt to freeze inputs. The AI simulated fill is the reference close, while the existing backtest fill remains a later observed receipt. The model's effectiveness has not been measured. |
+| “Test invalid model responses, unavailable services, and audio-session failure.” | The same suite verifies that invalid output, hold, a direction mismatch and a provider outage leave cash unchanged. Injected HTTP transport verifies a strict Responses schema, audio multipart request and SDP parsing. With the key intentionally empty, the endpoint returns 503. | Provider and HTTP transport mocks establish application handling. A genuine text model reply, chart interpretation and two-way audio were not observed in this environment. |
+| Use “two-way real-time speech through a live API.” | The initial design considered a Python WebSocket PCM relay. The [Realtime Calls reference](https://developers.openai.com/api/reference/resources/realtime/subresources/calls/methods/create/) documents multipart SDP plus session configuration. The generated `OpenAIProvider.audio` builds that request, and `AiPanel.vue` handles peer and microphone cleanup. | Revised the design to server-authenticated WebRTC. The mocked backend error passed. The browser handshake and speech require a real provider session. |
+| “Verify a clean checkout” and distinguish mocks from live observations. | The local Playwright attempt reached FastAPI startup, then the Mac execution session denied binding to `127.0.0.1:8010`. The development checkout passed the Python suite and production build. A clean clone of a local verification snapshot also passed the suite with the existing Python environment, seeded a new fixture, and built following an offline lockfile install. | Browser assertions are available in `frontend/tests/ai.spec.js` for desktop and mobile. Keep earlier Yahoo evidence separate from the Part 4.3 provider observations still pending. |
+
+A beginner mistook the previous keyboard instruction for a missing on-screen Home indicator. Replay now offers labeled navigation and a synthetic demo shortcut. Playwright assertions exercise both paths.
+
+### December 3 live checks
+
+- The decision preview and replay bot returned a live `gpt-4.1-mini` buy at AAPL receipt #267448 with recorded Yahoo history. The replay bot filled one simulated share at $351.40 plus the $1 fee. Cash was $9,647.60 and equity was $9,999.00. This verifies the paper-account path with a real model against recorded market data.
+- Live chat returned an AAPL source explanation. Clicking **Interpret chart image** in the running Chrome app returned a live interpretation of the actual AAPL candlestick image and its moving averages, with numeric context identified as receipt #267131.
+- Miles confirmed that the browser voice check worked. The voice result is student-reported. The combined recording is pending.
