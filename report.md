@@ -6,7 +6,7 @@
 
 **Application revision** · [`5951bca`](https://github.com/milestudor/live_market_workstation/commit/5951bca8acb147713e9b109fba5785093bae4d09)
 
-**Combined demonstration and process screencast** · Pending. Add the accessible 30–60 second video link before submitting.
+**Combined demonstration and process screencast** · [Watch the 59-second Meridian demo](https://raw.githubusercontent.com/milestudor/live_market_workstation/417f618a10e9ab213ae184c320f22e0224fb7c37/docs/evidence/meridian-part-4-3-retake.mp4)
 
 ## What I built
 
