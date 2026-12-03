@@ -1,74 +1,58 @@
 # Assignment 4.3 · Meridian Market Workstation
 
-**Author** · Miles Tudor
+**Author** · Miles Tudor  
+**GitHub repository** · [Live Market Workstation](https://github.com/milestudor/live_market_workstation)  
+**Application revision** · [`5951bca`](https://github.com/milestudor/live_market_workstation/commit/5951bca8acb147713e9b109fba5785093bae4d09)  
+**Combined demonstration and process screencast** · Pending. Add the accessible 30–60 second video link before submitting.
 
-**GitHub repository** · [Live Market Workstation](https://github.com/milestudor/live_market_workstation)
+## What I built
 
-**Submission status** · Draft. The published Part 4.3 commit and accessible
-30–60 second demonstration link are pending.
+Meridian adds AI-assisted simulated trading to the Yahoo Finance dashboard,
+receipt-ordered replay, and SMA Strategy Lab. The decision endpoint sends a
+receipt-scoped market snapshot with source timestamps, recent bars, SMA
+values, simulated-account information, and the confirmed crossover when
+available. The model returns a buy, sell, or hold decision and an explanation.
+The application validates the response independently and checks the crossover
+direction, data freshness in Live mode, and account constraints. The
+workstation shows the decision, the action or skip reason, and the resulting
+simulated balance.
 
-## Implementation
+The AI paper bot can fill one simulated share at the crossover close with a
+$1 fee. The close is an accounting reference price. It may precede the model
+reply, so the result does not establish an attainable execution price. The
+Part 4.2 backtest still fills at a later eligible receipt. Live and Replay
+use separate AI paper accounts. Replay includes labeled navigation controls
+and a direct jump to the isolated AAPL demo example.
 
-Meridian now includes an AI decision endpoint, an automated paper bot, a
-grounded chatbot, a vision panel that submits the actual chart image, and
-two-way live voice over WebRTC. The existing Yahoo dashboard, replay and
-receipt-ordered SMA Strategy Lab remain available.
+Chat explains the recorded data and recent simulated activity. Chart vision
+interprets the current chart PNG with its timeframe and numeric context. Live
+voice receives a fixed snapshot and streams both microphone and response audio
+through WebRTC. All trading is simulated.
 
-The Decision API sends the symbol, frozen receipt cutoff, timestamped source
-observations and bars, SMA points, simulated account, recent AI activity, and
-the confirmed crossover when available. It returns a decision and explanation.
-The app independently checks those fields. Live automation waits for a fresh
-completed one-minute SMA 5/20 crossover. A matching decision can fill one
-simulated share. Hold, disagreement, stale data, invalid output, unavailable
-services or account constraints leave the position unchanged. Users can inspect
-the candle, receipt, model response, action or skip reason, and account outcome.
+## Verification
 
-The new AI paper account uses the crossover close as an explicitly labeled
-reference price and charges $1 per fill. It has separate live and replay
-accounts. The existing Part 4.2 backtest still fills at a subsequent eligible
-receipt. The reference-price convention measures simulated accounting without
-establishing that the old close was available when the model replied.
+| Check | Result |
+| --- | --- |
+| Live decision and simulated fill | At recorded Yahoo AAPL receipt #267448, SMA 5 was 351.274 and SMA 20 was 351.190. The model returned **Buy**. The replay simulation filled one share at $351.40 plus the $1 fee, leaving **$9,647.60 cash** and **$9,999.00 equity**. |
+| Live chat and chart vision | Chat explained the AAPL data source. In Chrome, the vision model returned an interpretation of the actual candlestick chart and its moving averages. |
+| Live voice | I confirmed a spoken response through the Chrome voice session. |
+| Clean GitHub checkout | The linked revision passed **32 backend tests** in the existing pinned Python environment. An offline npm lockfile install and production build also passed. |
+| Failure handling | Mocked checks covered invalid decisions, stale observations, provider unavailability, and audio-session failure. In one invalid-reply test, cash remained $10,000 and the account held zero shares. The Mac execution session blocked automated Chromium launch. The chart-vision check used the running Chrome app. |
 
-Chat explains a bounded snapshot and recent paper outcomes. Vision also
-receives the chart PNG and displayed timeframe. The voice session receives a
-fixed snapshot and streams microphone and response audio through OpenAI.
-Chat, vision and voice have no execution controls. All accounts are simulated.
+## Design revision and limits
 
-## Verification and limitations
+The initial audio design considered relaying PCM through the backend. The
+provider documentation showed that a server-authenticated SDP offer could set
+up browser WebRTC directly. `OpenAIProvider.audio` now submits the offer with
+the fixed workstation snapshot, and the Vue panel closes the connection and
+releases microphone tracks when the session ends. A mocked HTTP check
+inspected the multipart request and exercised the response handling.
 
-- The local suite passed 32 backend tests and the frontend production build.
-  Mocked tests exercised automated crossover-to-buy, replay round-trip cash
-  and P/L, invalid model decisions, service unavailability, and audio-session
-  failure. One rejected invalid decision left cash at $10,000 and shares at
-  zero. The backend tests use no live AI service.
-- The initial audio design considered relaying PCM through the local backend.
-  The provider documentation showed that a multipart SDP offer can establish
-  a browser WebRTC session directly. The generated `OpenAIProvider.audio`
-  supplies the SDP and fixed workstation context. The mocked HTTP test inspects
-  that request, and the Vue component releases the microphone when a session ends.
-- A temporary Git snapshot was cloned into a clean directory. The backend
-  suite passed with the existing pinned virtual environment. A fresh synthetic
-  fixture and lockfile-based offline npm install built successfully. The
-  published GitHub revision remains to be verified.
-- The local Playwright run stopped before browser launch because this
-  execution session denied binding to localhost. A separate Chromium launch
-  also failed because macOS denied process registration. The running Chrome
-  app was subsequently used for a manual chart-vision check.
-- On December 3, a live OpenAI decision evaluated recorded Yahoo AAPL data at
-  receipt #267448. SMA 5 was 351.274 and SMA 20 was 351.190. The simulated
-  account bought one share at the $351.40 reference close with a $1 fee,
-  leaving $9,647.60 cash and $9,999.00 equity.
-- A separate live chat request returned an AAPL source explanation. In Chrome,
-  Chart vision returned an interpretation of the candlesticks and moving
-  averages. Miles confirmed a successful two-way voice check in Chrome.
-  The combined submission recording is still pending.
-- The live bot considers the latest newly visible crossover per pass. It
-  retains up to 20 decisions in process memory and resets its accounts on
-  server restart. The simulator omits spread and slippage and makes no claim
-  about return or execution quality.
+The live bot checks the latest newly visible crossover on each pass. The
+account and latest 20 decisions are kept in process memory. Account state
+resets on server restart. Simulated fills omit spread and slippage.
 
-[Setup and reproduction](README.md) · [Current design](docs/design.md) ·
-[Curated evidence](docs/evidence.md) · [Tool and model disclosure](AI-USE.md) ·
-[Demo outline](docs/demo.md)
-
-Replay provides visible First observation, Previous, and Next actions. The isolated AAPL demo offers a direct jump to its sample crossover.
+[Setup and reproduction](https://github.com/milestudor/live_market_workstation/blob/5951bca8acb147713e9b109fba5785093bae4d09/README.md) ·
+[Design](https://github.com/milestudor/live_market_workstation/blob/5951bca8acb147713e9b109fba5785093bae4d09/docs/design.md) ·
+[Evidence](https://github.com/milestudor/live_market_workstation/blob/5951bca8acb147713e9b109fba5785093bae4d09/docs/evidence.md) ·
+[AI disclosure](https://github.com/milestudor/live_market_workstation/blob/5951bca8acb147713e9b109fba5785093bae4d09/AI-USE.md)
